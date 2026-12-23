@@ -1,0 +1,11 @@
+import * as Haptics from 'expo-haptics';
+import { Platform } from 'react-native';
+
+const enabled = Platform.OS === 'ios' || Platform.OS === 'android';
+
+export const tap = () => {
+  if (enabled) Haptics.selectionAsync().catch(() => {});
+};
+export const success = () => {
+  if (enabled) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+};

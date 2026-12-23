@@ -1,22 +1,81 @@
 {
   "name": "ebbly",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/fraunces": "^0.4.3",
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo/metro-runtime": "~58.0.19",
+    "@expo/vector-icons": "^15.1.1",
+    "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~58.1.5",
+    "expo-asset": "~58.0.21",
+    "expo-constants": "~58.0.16",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.18",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-linking": "~58.0.18",
+    "expo-notifications": "~58.1.12",
+    "expo-router": "~58.1.2",
+    "expo-sharing": "~58.0.25",
+    "expo-splash-screen": "~58.0.16",
     "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-dom": "^19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-web": "^0.21.4",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "^58.0.4",
+    "jest": "^30.5.2",
+    "jest-expo": "~58.0.18",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --ci",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --ci --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "export:web": "expo export --platform web",
+    "export:android": "expo export --platform android",
+    "doctor": "expo-doctor",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run format:check"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo",
+    "setupFiles": [
+      "./jest.setup.js"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/*.d.ts"
+    ],
+    "coverageThreshold": {
+      "./src/lib/": {
+        "lines": 85,
+        "branches": 70,
+        "functions": 85
+      }
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }
