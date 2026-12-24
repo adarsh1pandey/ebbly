@@ -41,8 +41,10 @@
     "eslint-config-expo": "^58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.18",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "semver": "^7.8.6",
+    "serve": "^14.2.8",
     "typescript": "~6.0.3"
   },
   "scripts": {
