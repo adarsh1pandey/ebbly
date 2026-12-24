@@ -2,24 +2,25 @@
 
 App id: `com.adarshpandey.ebbly` (set in `app.json`). Change it before the first upload if you want a different one. It can never change after the first upload.
 
-## 1. Create your upload key (once, on your own computer)
+## 1 and 2. Create your upload key and add the GitHub secrets (one command, on your Mac)
+
+You need Java (`brew install --cask temurin`) and the GitHub CLI signed in (`brew install gh`, then `gh auth login`). Then, from the repo folder:
 
 ```bash
-keytool -genkeypair -v -storetype PKCS12 -keystore ebbly-upload.keystore \
-  -alias ebbly-upload -keyalg RSA -keysize 2048 -validity 10000
+bash scripts/create-upload-key.sh
 ```
 
-Keep the file and both passwords somewhere safe, such as a password manager. Never commit it. With Play App Signing (the default), Google holds the real app signing key, and this upload key can be reset through Play support if it is lost.
+It makes the key in `~/ebbly-upload-key/` with a random password that is never shown on screen, saves the password in a note next to the key, and adds the four secrets below to the repo. Running it again never makes a second key; it only re-adds the secrets from the saved one.
 
-## 2. Add GitHub secrets (repo > Settings > Secrets and variables > Actions)
+**Back up `~/ebbly-upload-key/` right away**, for example as a secure note with the key file attached in your password manager. Don't commit it. With Play App Signing (the default), Google holds the real app signing key, and a lost upload key can be reset through Play support, but that takes days.
 
-| Secret                      | Value                                               |
-| --------------------------- | --------------------------------------------------- |
-| `ANDROID_KEYSTORE_BASE64`   | output of `base64 -i ebbly-upload.keystore` (macOS) |
-| `ANDROID_KEYSTORE_PASSWORD` | keystore password                                   |
-| `ANDROID_KEY_ALIAS`         | `ebbly-upload`                                      |
-| `ANDROID_KEY_PASSWORD`      | key password                                        |
-| `PLAY_SERVICE_ACCOUNT_JSON` | optional, only for automatic uploads (step 6)       |
+| Secret                      | Value                                                        |
+| --------------------------- | ------------------------------------------------------------ |
+| `ANDROID_KEYSTORE_BASE64`   | the key file, base64 encoded                                 |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password                                            |
+| `ANDROID_KEY_ALIAS`         | `ebbly-upload`                                               |
+| `ANDROID_KEY_PASSWORD`      | key password (same as the keystore password)                 |
+| `PLAY_SERVICE_ACCOUNT_JSON` | optional, only for automatic uploads (step 6), added by hand |
 
 ## 3. Build the signed bundle
 
