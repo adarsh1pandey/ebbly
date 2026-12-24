@@ -45,16 +45,19 @@ Category: Productivity. Tags: to-do list, planner, ADHD-friendly, habit, focus.
 
 Note on the word ADHD: it is fine in keywords and in a sentence like "helpful for people with ADHD", but don't claim it treats or helps manage a condition, which can trigger health app rules.
 
-## Screenshots plan (phone, 1080×2340)
+## Graphics (ready to upload)
 
-1. Now screen with energy picked and three suggestions. Caption: "What fits right now?"
-2. Fresh start sheet. Caption: "New day, clean slate."
-3. Plan with Inbox and energy filters. Caption: "Brain dump. No dates needed."
-4. Focus timer. Caption: "One thing at a time."
-5. Wins. Caption: "Wins, not streaks."
-6. Dark mode Now screen. Caption: "Easy on tired eyes."
+- App icon: `assets/store/play-icon-512.png` (512×512)
+- Feature graphic: `assets/store/play-feature-graphic.png` (1024×500)
+- Phone screenshots: `assets/store/screenshots/` (1080×1920, in upload order)
+  1. Plan by energy, not guilt.
+  2. New day, clean slate.
+  3. Brain dump in seconds.
+  4. One thing at a time.
+  5. Wins, not streaks.
+  6. Easy on tired eyes. (dark mode)
 
-Take them from the debug APK on a phone or emulator, then add captions in Canva (free).
+The raw captures in `assets/store/raw/` come from the real app with sample tasks. To refresh them after a design change, run **Store screenshots** in the Actions tab, then re-frame them.
 
 ## Data safety answers
 
