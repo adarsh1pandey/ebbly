@@ -98,7 +98,7 @@ export default function WinsScreen() {
             }
           >
             {g.items.map((t) => (
-              <TaskRow key={t.id} task={t} onToggle={actions.onToggle} onOpen={actions.onOpen} />
+              <TaskRow key={t.id} task={t} onToggle={actions.onToggle} onOpen={actions.onOpen} asWin />
             ))}
           </Section>
         ))

@@ -12,9 +12,11 @@ interface Props {
   onToggle: (task: Task) => void;
   onOpen: (task: Task) => void;
   showReason?: string;
+  /** On the Wins screen a done task is shown as an achievement, not crossed out. */
+  asWin?: boolean;
 }
 
-function TaskRowBase({ task, onToggle, onOpen, showReason }: Props) {
+function TaskRowBase({ task, onToggle, onOpen, showReason, asWin }: Props) {
   const c = useTheme();
   const done = !!task.completedAt;
   const meta = [ENERGY_LABEL[task.energy], task.minutes ? `${task.minutes} min` : null].filter(Boolean).join(' · ');
@@ -47,7 +49,7 @@ function TaskRowBase({ task, onToggle, onOpen, showReason }: Props) {
         <Txt
           variant="body"
           numberOfLines={2}
-          style={done ? { textDecorationLine: 'line-through', color: c.textMuted } : undefined}
+          style={done && !asWin ? { textDecorationLine: 'line-through', color: c.textMuted } : undefined}
         >
           {task.title}
         </Txt>
