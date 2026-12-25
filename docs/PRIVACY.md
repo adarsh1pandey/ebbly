@@ -18,4 +18,4 @@ Ebbly is a to-do app that runs entirely on your device.
 
 **Changes:** if this policy changes, the new version will be posted here with a new date.
 
-**Contact:** [your support email]
+**Contact:** adarshpnd71@gmail.com
