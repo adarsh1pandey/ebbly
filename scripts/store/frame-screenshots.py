@@ -9,7 +9,7 @@ items=[
  ('2-fresh-start','New day,\nclean slate.','Nothing ever turns red or overdue.','light'),
  ('3-plan','Brain dump in\nseconds.','No dates needed. Sort it later, or never.','light'),
  ('4-focus','One thing\nat a time.','A calm timer. "Not now" changes nothing.','light'),
- ('5-wins','Wins,\nnot streaks.','Every day you did something counts.','light'),
+ ('5-wins','Watch your\nplant grow.','Every small win waters it. It never wilts.','light'),
  ('6-now-dark','Easy on\ntired eyes.','Dark mode, offline, no account.','dark'),
 ]
 W,H=1080,1920

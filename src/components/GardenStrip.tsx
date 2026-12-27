@@ -40,7 +40,7 @@ export function GardenStrip() {
       <View style={styles.body}>
         <View style={styles.top}>
           <Txt variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>
-            {`Level ${level.level} · ${level.name}`}
+            {level.name}
           </Txt>
           {rhythm.days >= 2 ? (
             <View style={[styles.pill, { backgroundColor: c.energySoft.high }]}>
