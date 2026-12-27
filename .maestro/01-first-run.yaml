@@ -28,20 +28,12 @@ name: First run, add, complete, open and focus
 - tapOn:
     id: quick-add
 - inputText: Call the dentist !low 10m
+# The box you type in must stay visible above the keyboard.
+- assertVisible: Call the dentist !low 10m
 - takeScreenshot: a03-typing-keyboard-open
 - pressKey: Enter
-- hideKeyboard
 - assertVisible: Call the dentist
 - takeScreenshot: a04-added
-- tapOn:
-    id: garden-strip
-- assertVisible:
-    id: wins-screen
-- takeScreenshot: a04b-wins-empty
-- tapOn: Now
-- scrollUntilVisible:
-    element: Call the dentist
-    direction: DOWN
 - tapOn: Call the dentist
 - extendedWaitUntil:
     visible:
@@ -83,3 +75,17 @@ name: First run, add, complete, open and focus
 - assertVisible:
     id: now-screen
 - takeScreenshot: a08-now-after
+- scrollUntilVisible:
+    element:
+      id: garden-strip
+    direction: UP
+- tapOn:
+    id: garden-strip
+- assertVisible:
+    id: wins-screen
+- takeScreenshot: a09-wins
+- scrollUntilVisible:
+    element:
+      id: keepsakes
+    direction: DOWN
+- takeScreenshot: a10-keepsakes

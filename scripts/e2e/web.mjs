@@ -288,7 +288,9 @@ const browser = await chromium.launch();
       );
     } catch (e) {
       await shot(page, 'fail-delete');
-      throw new Error(`${at}: ${String(e?.message ?? e).split('\n')[0]}`);
+      const lines = String(e?.message ?? e).split('\n');
+      const why = lines.filter((l) => /intercepts|not visible|not stable|waiting for|resolved to/.test(l)).slice(-3);
+      throw new Error(`${at}: ${lines[0]} ${why.map((l) => l.trim()).join(' | ')}`);
     }
   });
 

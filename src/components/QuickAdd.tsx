@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { tap } from '../lib/haptics';
 import type { Bucket } from '../lib/types';
 import { useStore } from '../store/useStore';
 import { fonts, radius, space, useTheme } from '../theme';
+import { useReveal } from './Screen';
 import { Txt } from './Txt';
 
 export function QuickAdd({ bucket = 'inbox', placeholder }: { bucket?: Bucket; placeholder?: string }) {
@@ -13,6 +14,8 @@ export function QuickAdd({ bucket = 'inbox', placeholder }: { bucket?: Bucket; p
   const quickAdd = useStore((s) => s.quickAdd);
   const [text, setText] = useState('');
   const [added, setAdded] = useState<string | null>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const reveal = useReveal();
 
   const submit = () => {
     const t = quickAdd(text, bucket);
@@ -29,6 +32,8 @@ export function QuickAdd({ bucket = 'inbox', placeholder }: { bucket?: Bucket; p
         <Ionicons name="add" size={22} color={c.accent} />
         <TextInput
           testID="quick-add"
+          ref={input}
+          onFocus={() => reveal(input.current as unknown as Parameters<typeof reveal>[0])}
           value={text}
           onChangeText={(v) => {
             setText(v);
