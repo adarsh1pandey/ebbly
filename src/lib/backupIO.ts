@@ -5,10 +5,11 @@ import { Platform } from 'react-native';
 
 import { makeBackup, parseBackup, type Backup } from './backup';
 import { toLocalDate } from './dates';
+import type { Progress } from './progress';
 import type { Settings, Task } from './types';
 
-export async function exportBackup(tasks: Task[], settings: Settings): Promise<void> {
-  const json = JSON.stringify(makeBackup(tasks, settings), null, 2);
+export async function exportBackup(tasks: Task[], settings: Settings, progress?: Progress): Promise<void> {
+  const json = JSON.stringify(makeBackup(tasks, settings, new Date(), progress), null, 2);
   const name = `ebbly-backup-${toLocalDate()}.json`;
   if (Platform.OS === 'web') {
     const blob = new Blob([json], { type: 'application/json' });

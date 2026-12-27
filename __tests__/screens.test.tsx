@@ -1,6 +1,7 @@
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { addDays, toLocalDate } from '../src/lib/dates';
+import { EMPTY_PROGRESS } from '../src/lib/progress';
 import { DEFAULT_SETTINGS, useStore } from '../src/store/useStore';
 
 const APP = './src/app';
@@ -13,6 +14,9 @@ const seed = (overrides: Partial<ReturnType<typeof useStore.getState>> = {}) =>
     energy: 'medium',
     minutesAvailable: 30,
     hydrated: true,
+    progress: EMPTY_PROGRESS,
+    celebration: null,
+    toast: null,
     ...overrides,
   });
 
@@ -23,6 +27,7 @@ describe('app flows', () => {
     seed({ settings: { ...DEFAULT_SETTINGS } });
     await renderRouter(APP, { initialUrl: '/' });
     expect(await screen.findByTestId('onboarding')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('onboarding-next'));
     await fireEvent.press(screen.getByTestId('onboarding-next'));
     await fireEvent.press(screen.getByTestId('onboarding-next'));
     expect(screen.getByText('Start my day')).toBeTruthy();
@@ -96,7 +101,12 @@ describe('app flows', () => {
     expect(await screen.findByText('Added “Pay phone bill”')).toBeTruthy();
     await fireEvent.press(screen.getAllByTestId(`toggle-${task.id}`)[0]);
     expect(useStore.getState().tasks[0].completedOn).toBe(toLocalDate());
-    expect(await screen.findByTestId('done-today')).toBeTruthy();
+    // A kind toast with the drops earned and an Undo.
+    expect(await screen.findByTestId('toast')).toBeTruthy();
+    expect(screen.getByText(/\+2 drops/)).toBeTruthy();
+    expect(screen.getByText('1 of 3 small wins today')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('toast-undo'));
+    expect(useStore.getState().tasks[0].completedAt).toBeUndefined();
   });
 
   it('edits a task: energy, list, repeat and retroactive completion', async () => {
@@ -213,7 +223,59 @@ describe('app flows', () => {
     await renderRouter(APP, { initialUrl: '/wins' });
     expect(await screen.findByText('Ran errands')).toBeTruthy();
     expect(screen.getByText('day you showed up this month')).toBeTruthy();
-    expect(screen.queryByText(/streak/i)).toBeTruthy(); // only in the "No streaks" line
+    expect(screen.getByTestId('rhythm-card')).toBeTruthy();
+    expect(screen.getByTestId('garden-card')).toBeTruthy();
+    expect(screen.getByTestId('keepsakes')).toBeTruthy();
+    // Guilt words never show up.
+    expect(screen.queryByText(/streak|overdue|missed|lost/i)).toBeNull();
+  });
+
+  it('opens the plant path from Wins and shows every stage', async () => {
+    await renderRouter(APP, { initialUrl: '/wins' });
+    await fireEvent.press(await screen.findByTestId('garden-card'));
+    expect(await screen.findByTestId('garden-screen')).toBeTruthy();
+    expect(screen.getByTestId('stage-1')).toBeTruthy();
+    expect(screen.getByTestId('stage-15')).toBeTruthy();
+    expect(screen.getByText('You are here')).toBeTruthy();
+  });
+
+  it('hides the plant and keepsakes when celebrations are off', async () => {
+    seed({ settings: { ...DEFAULT_SETTINGS, hasOnboarded: true, lastFreshStart: toLocalDate(), celebrations: false } });
+    await renderRouter(APP, { initialUrl: '/wins' });
+    expect(await screen.findByTestId('wins-screen')).toBeTruthy();
+    expect(screen.queryByTestId('garden-card')).toBeNull();
+    expect(screen.queryByTestId('keepsakes')).toBeNull();
+  });
+
+  it('sets the daily goal and turns celebrations off in settings', async () => {
+    await renderRouter(APP, { initialUrl: '/settings' });
+    await fireEvent.press(await screen.findByTestId('goal-1'));
+    await fireEvent(screen.getByTestId('celebrations-switch'), 'valueChange', false);
+    expect(useStore.getState().settings).toMatchObject({ dailyGoal: 1, celebrations: false });
+  });
+
+  it('celebrates the first win with a keepsake, once', async () => {
+    seed({
+      tasks: [
+        {
+          id: 'one',
+          title: 'Water the plants',
+          energy: 'low',
+          minutes: 5,
+          bucket: 'today',
+          plannedFor: toLocalDate(),
+          repeat: 'none',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    });
+    await renderRouter(APP, { initialUrl: '/' });
+    await fireEvent.press((await screen.findAllByTestId('toggle-one'))[0]);
+    expect(await screen.findByTestId('celebrate')).toBeTruthy();
+    expect(screen.getByText('First drop')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('celebrate-close'));
+    expect(useStore.getState().celebration).toBeNull();
+    expect(useStore.getState().progress.found['first-win']).toBe(toLocalDate());
   });
 
   it('changes theme and today size in settings', async () => {

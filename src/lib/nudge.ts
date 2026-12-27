@@ -9,6 +9,9 @@ const MESSAGES = [
   'How\u2019s your energy? Pick something that fits.',
   'A fresh start is waiting. No catching up needed.',
   'Even five minutes counts. Want to pick one thing?',
+  'Your plant would love a drop. Anything small will do.',
+  'Low energy day? There\u2019s a gentle task for that.',
+  'Rest days count too. Open Ebbly whenever it suits you.',
 ];
 
 export function pickMessage(dayOfYear: number): string {
@@ -37,17 +40,19 @@ export async function enableNudge(hour: number, minute: number): Promise<boolean
   if (!granted) return false;
   await ensureChannel();
   await Notifications.cancelAllScheduledNotificationsAsync();
-  const start = new Date(new Date().getFullYear(), 0, 0).getTime();
-  const day = Math.floor((Date.now() - start) / 86_400_000);
-  await Notifications.scheduleNotificationAsync({
-    content: { title: 'Ebbly', body: pickMessage(day) },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
-      hour,
-      minute,
-      channelId: CHANNEL,
-    },
-  });
+  // One nudge a day at the chosen time, with different kind words on each day of the week.
+  for (let weekday = 1; weekday <= 7; weekday++) {
+    await Notifications.scheduleNotificationAsync({
+      content: { title: 'Ebbly', body: pickMessage(weekday - 1) },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+        weekday,
+        hour,
+        minute,
+        channelId: CHANNEL,
+      },
+    });
+  }
   return true;
 }
 

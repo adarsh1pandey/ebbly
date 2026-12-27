@@ -22,6 +22,10 @@ export interface Task {
   rolledOver?: boolean;
   /** For a repeating task, the id of the task it came from. */
   seriesId?: string;
+  /** Finished with the focus timer. */
+  focused?: boolean;
+  /** A tiny first step broken off a bigger task. */
+  isStep?: boolean;
 }
 
 export interface Settings {
@@ -33,6 +37,10 @@ export interface Settings {
   hasOnboarded: boolean;
   /** Local date of the last fresh start, so it runs once per day. */
   lastFreshStart?: string;
+  /** Finished tasks that make a "full cup" day. A soft aim, never a rule. */
+  dailyGoal: number;
+  /** Show the garden, keepsakes and little celebrations. */
+  celebrations: boolean;
 }
 
 export const ENERGY_ORDER: Record<Energy, number> = { low: 0, medium: 1, high: 2 };

@@ -13,12 +13,17 @@ const PAGES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: string
   {
     icon: 'leaf-outline',
     title: 'A to-do app that doesn’t guilt you.',
-    body: 'No red overdue piles. No streaks to break. Each morning starts clean, and anything unfinished waits quietly in Later.',
+    body: 'No red overdue piles. Each morning starts clean, and anything unfinished waits quietly in Later.',
   },
   {
     icon: 'water-outline',
     title: 'Plan around your energy.',
     body: 'Tell Ebbly how you feel and how much time you have. It suggests the few things that actually fit right now.',
+  },
+  {
+    icon: 'flower-outline',
+    title: 'Watch something grow.',
+    body: 'Every small thing you finish waters your plant and may turn up a keepsake. Rest days are built in, so it never wilts.',
   },
   {
     icon: 'lock-closed-outline',

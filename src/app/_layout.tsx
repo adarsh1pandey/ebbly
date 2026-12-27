@@ -9,7 +9,9 @@ import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Celebrate } from '../components/Celebrate';
 import { ErrorBoundary as Boundary } from '../components/ErrorBoundary';
+import { Toast } from '../components/Toast';
 import { useStore } from '../store/useStore';
 import { ThemeProvider, useTheme } from '../theme';
 
@@ -47,6 +49,7 @@ function Navigator() {
         <Stack.Screen name="task/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="focus/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="fresh-start" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="garden" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
       </Stack>
     </>
@@ -66,8 +69,9 @@ export default function RootLayout() {
     const check = () => {
       const { settings, runFreshStart } = useStore.getState();
       if (!settings.hasOnboarded) return;
-      runFreshStart();
-      if (useStore.getState().pendingFreshStart.length > 0) router.push('/fresh-start');
+      // Only the first check of a new day offers the fresh start, so closing it keeps it closed.
+      const moved = runFreshStart();
+      if (moved > 0 && useStore.getState().pendingFreshStart.length > 0) router.push('/fresh-start');
     };
     const first = setTimeout(check, 0);
     const sub = AppState.addEventListener('change', (s) => {
@@ -85,6 +89,8 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <Navigator />
+        <Toast />
+        <Celebrate />
       </ThemeProvider>
     </SafeAreaProvider>
   );

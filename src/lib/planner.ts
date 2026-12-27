@@ -64,16 +64,26 @@ export function freshStart(tasks: Task[], today: string): { tasks: Task[]; rolle
  * Marks a task done on a given local date. For a repeating task, the done copy is
  * kept as a win and the series moves to its next day.
  */
-export function completeTask(tasks: Task[], id: string, on: string, nowIso: string): Task[] {
+export function completeTask(
+  tasks: Task[],
+  id: string,
+  on: string,
+  nowIso: string,
+  opts: { focused?: boolean } = {},
+): Task[] {
   const task = tasks.find((t) => t.id === id);
   if (!task || task.completedAt) return tasks;
+  const focused = opts.focused ? { focused: true } : {};
 
   if (task.repeat === 'none') {
-    return tasks.map((t) => (t.id === id ? { ...t, completedAt: nowIso, completedOn: on, rolledOver: false } : t));
+    return tasks.map((t) =>
+      t.id === id ? { ...t, ...focused, completedAt: nowIso, completedOn: on, rolledOver: false } : t,
+    );
   }
 
   const win: Task = {
     ...task,
+    ...focused,
     id: makeId(),
     repeat: 'none',
     seriesId: task.seriesId ?? task.id,
@@ -89,8 +99,27 @@ export function completeTask(tasks: Task[], id: string, on: string, nowIso: stri
   return [win, ...series];
 }
 
+/**
+ * Undoes a finish. For a win that came from a repeating task, the win is removed and the
+ * series steps back to that day, so undo never leaves a duplicate behind.
+ */
 export function uncompleteTask(tasks: Task[], id: string): Task[] {
-  return tasks.map((t) => (t.id === id ? { ...t, completedAt: undefined, completedOn: undefined } : t));
+  const task = tasks.find((t) => t.id === id);
+  if (!task || !task.completedAt) return tasks;
+  const series = task.seriesId ? tasks.find((t) => t.id === task.seriesId && isOpen(t)) : undefined;
+  if (series) {
+    const back = task.plannedFor ?? task.completedOn;
+    return tasks
+      .filter((t) => t.id !== id)
+      .map((t) =>
+        t.id === series.id && (!t.plannedFor || !back || back < t.plannedFor)
+          ? { ...t, plannedFor: back, bucket: 'today' as const }
+          : t,
+      );
+  }
+  return tasks.map((t) =>
+    t.id === id ? { ...t, completedAt: undefined, completedOn: undefined, focused: undefined } : t,
+  );
 }
 
 export interface Suggestion {

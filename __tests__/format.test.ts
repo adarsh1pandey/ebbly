@@ -12,7 +12,7 @@ describe('formatElapsed', () => {
 
 describe('nudge copy', () => {
   it('never mentions overdue or counts', () => {
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 14; i++) {
       const m = pickMessage(i);
       expect(m).not.toMatch(/overdue|late|behind|\d+ tasks/i);
     }

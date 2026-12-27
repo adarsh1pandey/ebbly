@@ -84,11 +84,14 @@ describe('backup files', () => {
 
 describe('nudge', () => {
   beforeEach(() => jest.clearAllMocks());
-  it('schedules one daily nudge when allowed', async () => {
+  it('schedules one nudge a day, with different words each weekday', async () => {
     await expect(enableNudge(9, 30)).resolves.toBe(true);
     expect(Notifications.cancelAllScheduledNotificationsAsync).toHaveBeenCalled();
-    const arg = (Notifications.scheduleNotificationAsync as jest.Mock).mock.calls[0][0];
-    expect(arg.trigger).toMatchObject({ type: 'daily', hour: 9, minute: 30 });
+    const calls = (Notifications.scheduleNotificationAsync as jest.Mock).mock.calls.map((c) => c[0]);
+    expect(calls).toHaveLength(7);
+    expect(new Set(calls.map((c) => c.trigger.weekday))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7]));
+    for (const c of calls) expect(c.trigger).toMatchObject({ type: 'weekly', hour: 9, minute: 30 });
+    expect(new Set(calls.map((c) => c.content.body)).size).toBe(7);
   });
   it('asks for permission and reports a refusal', async () => {
     (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValueOnce({ granted: false, canAskAgain: true });

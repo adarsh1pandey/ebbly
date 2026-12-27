@@ -48,7 +48,12 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, style
     >
       <View style={styles.row}>
         {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
-        <Txt variant="label" color={fg} style={{ fontFamily: fonts.semibold, fontSize: 15 }}>
+        <Txt
+          variant="label"
+          color={fg}
+          numberOfLines={1}
+          style={{ fontFamily: fonts.semibold, fontSize: 15, flexShrink: 1 }}
+        >
           {label}
         </Txt>
       </View>
@@ -64,5 +69,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, maxWidth: '100%' },
 });

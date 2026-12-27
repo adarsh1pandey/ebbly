@@ -1,10 +1,18 @@
 import { act } from '@testing-library/react-native';
 
 import { toLocalDate, addDays } from '../src/lib/dates';
+import { EMPTY_PROGRESS } from '../src/lib/progress';
 import { DEFAULT_SETTINGS, useStore } from '../src/store/useStore';
 
 const reset = () =>
-  useStore.setState({ tasks: [], settings: { ...DEFAULT_SETTINGS, hasOnboarded: true }, pendingFreshStart: [] });
+  useStore.setState({
+    tasks: [],
+    settings: { ...DEFAULT_SETTINGS, hasOnboarded: true },
+    pendingFreshStart: [],
+    progress: EMPTY_PROGRESS,
+    toast: null,
+    celebration: null,
+  });
 
 describe('store', () => {
   beforeEach(reset);
@@ -109,5 +117,138 @@ describe('store', () => {
   it('caps very long titles', () => {
     const t = useStore.getState().addTask({ title: 'a'.repeat(900) })!;
     expect(t.title).toHaveLength(500);
+  });
+
+  it('marks a broken-off first step so finishing it can be noticed', () => {
+    const t = useStore.getState().addTask({ title: 'Do taxes' })!;
+    const step = useStore.getState().breakDown(t.id, 'Find the forms')!;
+    expect(step.isStep).toBe(true);
+    expect(useStore.getState().tasks.find((x) => x.id === step.id)?.isStep).toBe(true);
+  });
+
+  it('brings a repeating task back to today when moved to Today', () => {
+    const t = useStore.getState().addTask({ title: 'Stretch' })!;
+    useStore.getState().updateTask(t.id, { repeat: 'weekly', plannedFor: addDays(toLocalDate(), 4), bucket: 'later' });
+    useStore.getState().moveTo(t.id, 'today');
+    expect(useStore.getState().tasks[0]).toMatchObject({ bucket: 'today', plannedFor: toLocalDate() });
+  });
+});
+
+describe('gentle progress', () => {
+  beforeEach(reset);
+
+  it('shows a toast with drops, celebrates the first win and finds the keepsake once', () => {
+    const t = useStore.getState().addTask({ title: 'Water plants', energy: 'low', bucket: 'today' })!;
+    useStore.getState().complete(t.id);
+    const s = useStore.getState();
+    expect(s.toast?.message).toMatch(/^\+2 drops\./);
+    expect(s.toast?.undo?.kind).toBe('complete');
+    expect(s.celebration?.keepsakes).toEqual(expect.arrayContaining(['first-win', 'gentle-win']));
+    expect(s.progress.found['first-win']).toBe(toLocalDate());
+    useStore.getState().dismissCelebration();
+    const t2 = useStore.getState().addTask({ title: 'Another', energy: 'low', bucket: 'today' })!;
+    useStore.getState().complete(t2.id);
+    // Second win: sprout level (4 drops) but no repeated keepsakes.
+    expect(useStore.getState().celebration?.keepsakes ?? []).not.toContain('first-win');
+    expect(useStore.getState().celebration?.levelUp).toMatchObject({ from: 1, to: 2, name: 'Sprout' });
+  });
+
+  it('says so when the daily goal is reached', () => {
+    useStore.getState().updateSettings({ dailyGoal: 1 });
+    const t = useStore.getState().addTask({ title: 'One thing', bucket: 'today' })!;
+    useStore.getState().complete(t.id);
+    expect(useStore.getState().toast?.message).toMatch(/Daily goal reached/);
+  });
+
+  it('records the focus timer and gives an extra drop', () => {
+    const t = useStore.getState().addTask({ title: 'Write', bucket: 'today' })!;
+    useStore.getState().complete(t.id, undefined, { focused: true });
+    expect(useStore.getState().tasks[0].focused).toBe(true);
+    expect(useStore.getState().toast?.message).toMatch(/^\+3 drops/);
+    expect(useStore.getState().progress.found['in-the-flow']).toBeTruthy();
+  });
+
+  it('undo puts a finished task back', () => {
+    const t = useStore.getState().addTask({ title: 'Call', bucket: 'today' })!;
+    useStore.getState().complete(t.id);
+    useStore.getState().undo();
+    const s = useStore.getState();
+    expect(s.tasks).toHaveLength(1);
+    expect(s.tasks[0].completedAt).toBeUndefined();
+    expect(s.toast).toBeNull();
+    expect(s.celebration).toBeNull();
+  });
+
+  it('undo after finishing a repeating task leaves no duplicate and steps the series back', () => {
+    const t = useStore.getState().addTask({ title: 'Stretch', bucket: 'today' })!;
+    useStore.getState().updateTask(t.id, { repeat: 'daily' });
+    useStore.getState().complete(t.id);
+    expect(useStore.getState().tasks).toHaveLength(2);
+    useStore.getState().undo();
+    const s = useStore.getState();
+    expect(s.tasks).toHaveLength(1);
+    expect(s.tasks[0]).toMatchObject({ id: t.id, plannedFor: toLocalDate(), bucket: 'today', repeat: 'daily' });
+  });
+
+  it('un-ticking a repeating win removes it and brings the series back to that day', () => {
+    const t = useStore.getState().addTask({ title: 'Stretch', bucket: 'today' })!;
+    useStore.getState().updateTask(t.id, { repeat: 'daily' });
+    useStore.getState().complete(t.id);
+    const win = useStore.getState().tasks.find((x) => x.completedAt)!;
+    useStore.getState().uncomplete(win.id);
+    const s = useStore.getState();
+    expect(s.tasks).toHaveLength(1);
+    expect(s.tasks[0]).toMatchObject({ id: t.id, plannedFor: toLocalDate(), bucket: 'today' });
+  });
+
+  it('deleting a win keeps its drops, and undo brings the task back in place', () => {
+    const a = useStore.getState().addTask({ title: 'A', bucket: 'today' })!;
+    const b = useStore.getState().addTask({ title: 'B', bucket: 'today', energy: 'high' })!;
+    useStore.getState().complete(b.id);
+    const order = useStore.getState().tasks.map((t) => t.id);
+    useStore.getState().deleteTask(b.id);
+    expect(useStore.getState().progress.banked).toBe(3);
+    expect(useStore.getState().toast?.message).toBe('Deleted “B”');
+    useStore.getState().undo();
+    expect(useStore.getState().tasks.map((t) => t.id)).toEqual(order);
+    expect(useStore.getState().progress.banked).toBe(0);
+    expect(useStore.getState().tasks.find((t) => t.id === a.id)).toBeTruthy();
+  });
+
+  it('keeps it plain when celebrations are off', () => {
+    useStore.getState().updateSettings({ celebrations: false });
+    const t = useStore.getState().addTask({ title: 'Plain', bucket: 'today' })!;
+    useStore.getState().complete(t.id);
+    expect(useStore.getState().celebration).toBeNull();
+    expect(useStore.getState().toast?.message).toBe('Done.');
+  });
+
+  it('records keepsakes already earned without a celebration', () => {
+    useStore.setState({
+      tasks: [
+        {
+          id: 'old',
+          title: 'Old win',
+          energy: 'low',
+          minutes: 5,
+          bucket: 'today',
+          repeat: 'none',
+          createdAt: '2026-01-01T09:00:00.000Z',
+          completedAt: '2026-01-01T10:00:00.000Z',
+          completedOn: '2026-01-01',
+        },
+      ],
+    });
+    useStore.getState().syncKeepsakes();
+    const s = useStore.getState();
+    expect(s.progress.found['first-win']).toBeTruthy();
+    expect(s.celebration).toBeNull();
+  });
+
+  it('restores progress from a backup and clears it on reset', () => {
+    useStore.getState().replaceAll([], { banked: 12, bestRhythm: 4, found: { 'first-win': '2026-01-01' } });
+    expect(useStore.getState().progress).toEqual({ banked: 12, bestRhythm: 4, found: { 'first-win': '2026-01-01' } });
+    useStore.getState().resetAll();
+    expect(useStore.getState().progress).toEqual(EMPTY_PROGRESS);
   });
 });

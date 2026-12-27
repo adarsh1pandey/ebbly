@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Empty } from '../../components/Empty';
 import { EnergyPicker } from '../../components/EnergyPicker';
+import { GardenStrip } from '../../components/GardenStrip';
 import { QuickAdd } from '../../components/QuickAdd';
 import { Screen } from '../../components/Screen';
 import { Section } from '../../components/Section';
@@ -36,6 +37,7 @@ export default function NowScreen() {
   const openTasks = useStore(useShallow((s) => s.tasks.filter(isOpen)));
   const todayTasks = useOpenTasks('today');
   const doneToday = useDoneToday();
+  const celebrations = useStore((s) => s.settings.celebrations);
   const actions = useTaskActions();
 
   const today = toLocalDate();
@@ -53,6 +55,8 @@ export default function NowScreen() {
         What fits right now?
       </Txt>
 
+      {celebrations ? <GardenStrip /> : null}
+
       <Txt variant="label" muted style={styles.ask}>
         How&apos;s your energy?
       </Txt>
@@ -61,7 +65,14 @@ export default function NowScreen() {
       <Txt variant="label" muted style={styles.ask}>
         How much time do you have?
       </Txt>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Time available">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipScroll}
+        contentContainerStyle={styles.chips}
+        accessibilityRole="radiogroup"
+        accessibilityLabel="Time available"
+      >
         {TIMES.map((t) => (
           <Chip
             key={t.value}
@@ -71,7 +82,7 @@ export default function NowScreen() {
             onPress={() => setMinutes(t.value)}
           />
         ))}
-      </View>
+      </ScrollView>
 
       <Section title="Try one of these">
         {picks.length === 0 ? (
@@ -101,7 +112,8 @@ export default function NowScreen() {
             ))}
             <Button
               testID="start-focus"
-              label={`Start “${picks[0].task.title.length > 28 ? `${picks[0].task.title.slice(0, 26)}…` : picks[0].task.title}”`}
+              label={`Focus on “${picks[0].task.title}”`}
+              accessibilityHint="Opens a calm timer for the first suggestion"
               icon="play"
               onPress={() => router.push({ pathname: '/focus/[id]', params: { id: picks[0].task.id } })}
               style={{ marginTop: space.sm }}
@@ -132,9 +144,13 @@ export default function NowScreen() {
           <Txt variant="body" muted style={{ marginBottom: space.md }}>
             Nothing planned. That&apos;s allowed. Add a thing or two if you like.
           </Txt>
+        ) : restOfToday.length === 0 ? (
+          <Txt variant="body" muted style={{ marginBottom: space.md }}>
+            Everything on today&apos;s list is in the picks above.
+          </Txt>
         ) : null}
         <QuickAdd bucket="today" placeholder="Add to today…" />
-        {doneToday.length > 0 ? (
+        {doneToday.length > 0 && !celebrations ? (
           <Txt variant="label" color={c.win} style={{ marginTop: space.lg }} testID="done-today">
             {doneToday.length === 1
               ? 'You finished 1 thing today. Nice.'
@@ -148,6 +164,7 @@ export default function NowScreen() {
 
 const styles = StyleSheet.create({
   ask: { marginTop: space.xl, marginBottom: space.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  chipScroll: { marginHorizontal: -space.xl, flexGrow: 0 },
+  chips: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl },
   note: { padding: space.md, borderRadius: 12, marginBottom: space.md },
 });

@@ -69,6 +69,17 @@ async function newPage(browser, { width = 390, height = 844, scheme = 'light', s
 }
 
 const shot = (page, name) => page.screenshot({ path: `${out}/${name}.png` });
+// Closes the celebration card if one is showing, after saving a picture of it.
+let celebrations = 0;
+async function closeCelebrate(page) {
+  const card = tid(page, 'celebrate');
+  if (await card.isVisible().catch(() => false)) {
+    await page.waitForTimeout(500);
+    await shot(page, `celebrate-${++celebrations}`);
+    await tid(page, 'celebrate-close').click();
+    await page.waitForTimeout(300);
+  }
+}
 const settle = (page, ms = 400) => page.waitForTimeout(ms);
 const storeState = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('ebbly-store') || '{}'));
 
@@ -121,10 +132,27 @@ const browser = await chromium.launch();
     const s = await storeState(page);
     const t = s.state.tasks.find((x) => x.title === 'Call the dentist');
     await tid(page, `toggle-${t.id}`).click();
-    await settle(page, 800);
+    await settle(page, 900);
     const after = await storeState(page);
     const done = after.state.tasks.find((x) => x.id === t.id || (x.title === t.title && x.completedOn));
     assert(done?.completedOn === day(), 'task not marked done today');
+  });
+  await check('the first win shows a celebration with a keepsake', async () => {
+    await tid(page, 'celebrate').waitFor({ timeout: 3000 });
+    await page.getByText('First drop').first().waitFor({ timeout: 2000 });
+  });
+  await closeCelebrate(page);
+  await check('a toast offers Undo, and Undo puts the task back', async () => {
+    await tid(page, 'toast').waitFor({ timeout: 3000 });
+    await shot(page, '04-now-toast');
+    await tid(page, 'toast-undo').click();
+    await settle(page, 500);
+    const s = await storeState(page);
+    const t = s.state.tasks.find((x) => x.title === 'Call the dentist');
+    assert(t && !t.completedAt, 'undo did not bring the task back');
+    await tid(page, `toggle-${t.id}`).click();
+    await settle(page, 900);
+    await closeCelebrate(page);
   });
   await shot(page, '04-now-after-done');
 
@@ -194,11 +222,19 @@ const browser = await chromium.launch();
     const p2 = await tid(page, 'elapsed').innerText();
     assert(p1 === p2, `timer kept running while paused (${p1} -> ${p2})`);
     await tid(page, 'focus-done').click();
+    await closeCelebrate(page);
     await tid(page, 'focus-finished').waitFor({ timeout: 4000 });
     await settle(page, 500);
     await shot(page, '10-focus-done');
+    await closeCelebrate(page);
     await tid(page, 'focus-back').click();
-    await tid(page, 'now-screen').waitFor({ timeout: 5000 });
+    await page.locator('[data-testid="now-screen"]:visible').first().waitFor({ timeout: 5000 });
+    assert(
+      !(await tid(page, 'focus-screen')
+        .isVisible()
+        .catch(() => false)),
+      'focus screen still open',
+    );
   });
 
   await check('Wins tab lists what got done', async () => {
@@ -207,6 +243,45 @@ const browser = await chromium.launch();
     await settle(page, 500);
     await shot(page, '11-wins');
     await noSideScroll(page, 'Wins');
+    await page.mouse.wheel(0, 1400);
+    await settle(page, 400);
+    await shot(page, '11b-wins-keepsakes');
+    await page.mouse.wheel(0, -3000);
+  });
+
+  await check('the plant path shows every stage', async () => {
+    await tid(page, 'garden-card').click();
+    await tid(page, 'garden-screen').waitFor({ timeout: 5000 });
+    await settle(page, 500);
+    await shot(page, '11c-plant-path');
+    await page.mouse.wheel(0, 900);
+    await settle(page, 300);
+    await shot(page, '11d-plant-path-more');
+    await page.mouse.wheel(0, 900);
+    await settle(page, 300);
+    await shot(page, '11e-plant-path-end');
+    await tid(page, 'close').click();
+    await settle(page, 400);
+  });
+
+  await check('deleting a task can be undone', async () => {
+    await page.getByRole('tab', { name: /Plan/ }).first().click();
+    await tid(page, 'bucket-inbox').click();
+    const s = await storeState(page);
+    const t = s.state.tasks.find((x) => !x.completedAt && x.bucket === 'inbox');
+    if (!t) throw new Error('no inbox task to delete');
+    await tid(page, `open-${t.id}`).click();
+    await tid(page, 'task-screen').waitFor({ timeout: 4000 });
+    page.once('dialog', (d) => d.accept());
+    await tid(page, 'delete').click();
+    await settle(page, 600);
+    assert(!(await storeState(page)).state.tasks.find((x) => x.id === t.id), 'task not deleted');
+    await tid(page, 'toast-undo').click();
+    await settle(page, 400);
+    assert(
+      (await storeState(page)).state.tasks.find((x) => x.id === t.id),
+      'undo did not restore the task',
+    );
   });
 
   await check('You tab: dark theme switch', async () => {

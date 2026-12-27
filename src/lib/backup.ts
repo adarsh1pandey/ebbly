@@ -1,3 +1,4 @@
+import type { Progress } from './progress';
 import type { Settings, Task } from './types';
 
 export const BACKUP_VERSION = 1;
@@ -8,6 +9,8 @@ export interface Backup {
   exportedAt: string;
   tasks: Task[];
   settings?: Partial<Settings>;
+  /** Added in 1.1. Older backups simply don't have it. */
+  progress?: Partial<Progress>;
 }
 
 const ENERGIES = ['low', 'medium', 'high'];
@@ -15,8 +18,27 @@ const BUCKETS = ['today', 'inbox', 'later'];
 const REPEATS = ['none', 'daily', 'weekdays', 'weekly'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function makeBackup(tasks: Task[], settings: Settings, now: Date = new Date()): Backup {
-  return { app: 'ebbly', version: BACKUP_VERSION, exportedAt: now.toISOString(), tasks, settings };
+export function makeBackup(tasks: Task[], settings: Settings, now: Date = new Date(), progress?: Progress): Backup {
+  const b: Backup = { app: 'ebbly', version: BACKUP_VERSION, exportedAt: now.toISOString(), tasks, settings };
+  if (progress) b.progress = progress;
+  return b;
+}
+
+function cleanProgress(raw: unknown): Partial<Progress> | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const out: Partial<Progress> = {};
+  if (typeof r.banked === 'number' && r.banked >= 0 && r.banked < 1_000_000) out.banked = Math.floor(r.banked);
+  if (typeof r.bestRhythm === 'number' && r.bestRhythm >= 0 && r.bestRhythm < 100_000)
+    out.bestRhythm = Math.floor(r.bestRhythm);
+  if (r.found && typeof r.found === 'object') {
+    const found: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.found as Record<string, unknown>)) {
+      if (typeof v === 'string' && DATE.test(v) && k.length < 40) found[k] = v;
+    }
+    out.found = found;
+  }
+  return out;
 }
 
 function cleanTask(raw: unknown): Task | null {
@@ -40,6 +62,8 @@ function cleanTask(raw: unknown): Task | null {
   if (task.completedAt && !task.completedOn) task.completedOn = task.completedAt.slice(0, 10);
   if (r.rolledOver === true) task.rolledOver = true;
   if (typeof r.seriesId === 'string') task.seriesId = r.seriesId;
+  if (r.focused === true) task.focused = true;
+  if (r.isStep === true) task.isStep = true;
   return task;
 }
 
@@ -68,5 +92,5 @@ export function parseBackup(text: string): Backup {
       tasks.push(t);
     }
   }
-  return { ...b, tasks };
+  return { ...b, tasks, progress: cleanProgress(b.progress) };
 }

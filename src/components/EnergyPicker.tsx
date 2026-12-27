@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { tap } from '../lib/haptics';
 import { ENERGY_LABEL, type Energy } from '../lib/types';
@@ -24,6 +24,9 @@ export function EnergyPicker({
   compact?: boolean;
 }) {
   const c = useTheme();
+  const { width } = useWindowDimensions();
+  // On narrow phones the hint under each choice would wrap, so use the one-line layout.
+  const small = compact || width < 370;
   return (
     <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="Energy">
       {(['low', 'medium', 'high'] as Energy[]).map((e) => {
@@ -41,7 +44,7 @@ export function EnergyPicker({
             }}
             style={({ pressed }) => [
               styles.card,
-              compact && styles.compact,
+              small && styles.small,
               {
                 backgroundColor: selected ? c.energySoft[e] : c.surface,
                 borderColor: selected ? c.energy[e] : c.border,
@@ -49,11 +52,11 @@ export function EnergyPicker({
               },
             ]}
           >
-            <Ionicons name={META[e].icon} size={compact ? 18 : 22} color={c.energy[e]} />
-            <Txt variant="label" style={{ marginTop: compact ? 0 : space.xs }}>
+            <Ionicons name={META[e].icon} size={small ? 18 : 22} color={c.energy[e]} />
+            <Txt variant="label" style={{ marginTop: small ? 0 : space.xs }}>
               {ENERGY_LABEL[e]}
             </Txt>
-            {!compact ? (
+            {!small ? (
               <Txt variant="caption" muted>
                 {META[e].hint}
               </Txt>
@@ -76,5 +79,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 48,
   },
-  compact: { flexDirection: 'row', gap: space.xs, justifyContent: 'center', paddingVertical: space.sm },
+  small: { flexDirection: 'row', gap: space.xs, justifyContent: 'center', paddingVertical: space.sm },
 });

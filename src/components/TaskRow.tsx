@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { success } from '../lib/haptics';
 import { ENERGY_LABEL, type Task } from '../lib/types';
@@ -16,28 +16,64 @@ interface Props {
   asWin?: boolean;
 }
 
+// Tests run without the pause so they stay quick and predictable.
+const TICK_MS = process.env.NODE_ENV === 'test' ? 0 : 320;
+
 function TaskRowBase({ task, onToggle, onOpen, showReason, asWin }: Props) {
   const c = useTheme();
-  const done = !!task.completedAt;
+  const [ticking, setTicking] = useState(false);
+  const [pop] = useState(() => new Animated.Value(1));
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+  const done = !!task.completedAt || ticking;
   const meta = [ENERGY_LABEL[task.energy], task.minutes ? `${task.minutes} min` : null].filter(Boolean).join(' · ');
   return (
     <View style={[styles.row, { backgroundColor: c.surface, borderColor: c.border }]}>
       <Pressable
         testID={`toggle-${task.id}`}
+        style={styles.checkHit}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: done }}
         accessibilityLabel={done ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
         hitSlop={10}
         onPress={() => {
-          if (!done) success();
-          onToggle(task);
+          if (ticking) return;
+          if (task.completedAt) {
+            onToggle(task);
+            return;
+          }
+          success();
+          // Show the tick fill in for a moment before the row moves to Wins.
+          if (TICK_MS === 0) {
+            onToggle(task);
+            return;
+          }
+          setTicking(true);
+          pop.setValue(0.6);
+          Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }).start();
+          timer.current = setTimeout(() => {
+            setTicking(false);
+            onToggle(task);
+          }, TICK_MS);
         }}
-        style={[
-          styles.check,
-          { borderColor: done ? c.win : c.energy[task.energy], backgroundColor: done ? c.win : 'transparent' },
-        ]}
       >
-        {done ? <Ionicons name="checkmark" size={16} color={c.onAccent} /> : null}
+        <Animated.View
+          style={[
+            styles.check,
+            {
+              borderColor: done ? c.win : c.energy[task.energy],
+              backgroundColor: done ? c.win : 'transparent',
+              transform: [{ scale: pop }],
+            },
+          ]}
+        >
+          {done ? <Ionicons name="checkmark" size={16} color={c.onAccent} /> : null}
+        </Animated.View>
       </Pressable>
       <Pressable
         testID={`open-${task.id}`}
@@ -49,7 +85,7 @@ function TaskRowBase({ task, onToggle, onOpen, showReason, asWin }: Props) {
         <Txt
           variant="body"
           numberOfLines={2}
-          style={done && !asWin ? { textDecorationLine: 'line-through', color: c.textMuted } : undefined}
+          style={done && !asWin && !ticking ? { textDecorationLine: 'line-through', color: c.textMuted } : undefined}
         >
           {task.title}
         </Txt>
@@ -81,6 +117,7 @@ const styles = StyleSheet.create({
     paddingLeft: space.lg,
     marginBottom: space.sm,
   },
+  checkHit: { paddingVertical: space.md, paddingRight: 2 },
   check: {
     width: 26,
     height: 26,

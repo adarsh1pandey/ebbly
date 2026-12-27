@@ -46,4 +46,22 @@ describe('backup', () => {
     expect(b.tasks[0].plannedFor).toBeUndefined();
     expect(b.tasks[1].completedOn).toBe('2026-12-01');
   });
+
+  it('keeps the plant progress and cleans anything odd in it', () => {
+    const text = JSON.stringify({
+      app: 'ebbly',
+      version: 1,
+      exportedAt: '2026-12-01T00:00:00.000Z',
+      tasks: [{ id: 'a', title: 'A', focused: true, isStep: true, completedOn: '2026-12-01' }],
+      progress: { banked: 7.6, bestRhythm: -3, found: { 'first-win': '2026-12-01', bad: 42, worse: 'yesterday' } },
+    });
+    const b = parseBackup(text);
+    expect(b.progress).toEqual({ banked: 7, found: { 'first-win': '2026-12-01' } });
+    expect(b.tasks[0]).toMatchObject({ focused: true, isStep: true });
+  });
+
+  it('reads backups made before progress existed', () => {
+    const b = parseBackup(JSON.stringify({ app: 'ebbly', version: 1, exportedAt: 'x', tasks: [] }));
+    expect(b.progress).toBeUndefined();
+  });
 });

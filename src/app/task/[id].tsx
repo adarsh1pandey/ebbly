@@ -68,10 +68,20 @@ export default function TaskScreen() {
       <TextInput
         testID="task-title"
         value={title}
-        onChangeText={setTitle}
+        onChangeText={(v) => {
+          const next = v.replace(/\n/g, ' ');
+          setTitle(next);
+          // Saved as you type, so closing the sheet any way never loses an edit.
+          if (next.trim()) update(task.id, { title: next });
+        }}
         onEndEditing={() => update(task.id, { title })}
-        onBlur={() => update(task.id, { title })}
+        onBlur={() => {
+          update(task.id, { title });
+          if (!title.trim()) setTitle(task.title);
+        }}
         multiline
+        submitBehavior="blurAndSubmit"
+        returnKeyType="done"
         maxLength={500}
         accessibilityLabel="Task title"
         style={[styles.title, { color: c.text }]}
@@ -136,7 +146,10 @@ export default function TaskScreen() {
       <TextInput
         testID="task-notes"
         value={notes}
-        onChangeText={setNotes}
+        onChangeText={(v) => {
+          setNotes(v);
+          update(task.id, { notes: v.trim() ? v : undefined });
+        }}
         onBlur={() => update(task.id, { notes: notes.trim() || undefined })}
         placeholder="Anything that helps future you"
         placeholderTextColor={c.textMuted}

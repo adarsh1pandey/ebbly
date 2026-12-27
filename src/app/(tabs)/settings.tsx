@@ -41,8 +41,8 @@ export default function SettingsScreen() {
   const doExport = async () => {
     setBusy(true);
     try {
-      const { tasks, settings: s } = useStore.getState();
-      await exportBackup(tasks, s);
+      const { tasks, settings: s, progress } = useStore.getState();
+      await exportBackup(tasks, s, progress);
     } catch (e) {
       inform('Backup didn’t save', e instanceof Error ? e.message : 'Please try again.');
     } finally {
@@ -62,7 +62,8 @@ export default function SettingsScreen() {
         true,
       );
       if (ok) {
-        useStore.getState().replaceAll(backup.tasks);
+        useStore.getState().replaceAll(backup.tasks, backup.progress);
+        useStore.getState().syncKeepsakes();
         inform('Restored', `${backup.tasks.length} tasks are back.`);
       }
     } catch (e) {
@@ -110,6 +111,41 @@ export default function SettingsScreen() {
             />
           ))}
         </View>
+      </Section>
+
+      <Section title="Daily goal">
+        <Txt variant="caption" muted style={{ marginBottom: space.sm }}>
+          How many small wins make a full day for you. An aim, never a rule.
+        </Txt>
+        <View style={styles.row}>
+          {[1, 3, 5].map((n) => (
+            <Chip
+              key={n}
+              testID={`goal-${n}`}
+              label={n === 1 ? '1 thing' : `${n} things`}
+              selected={settings.dailyGoal === n}
+              onPress={() => update({ dailyGoal: n })}
+            />
+          ))}
+        </View>
+      </Section>
+
+      <Section
+        title="Plant and keepsakes"
+        right={
+          <Switch
+            testID="celebrations-switch"
+            accessibilityLabel="Plant and keepsakes"
+            value={settings.celebrations}
+            onValueChange={(v) => update({ celebrations: v })}
+            trackColor={{ true: c.accent, false: c.border }}
+          />
+        }
+      >
+        <Txt variant="caption" muted>
+          A plant that grows as you finish things, keepsakes for small moments and a little celebration now and then.
+          Turn it off for a plain list.
+        </Txt>
       </Section>
 
       <Section title="Today's comfortable size">

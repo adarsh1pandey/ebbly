@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -14,10 +14,13 @@ import { radius, space, useTheme } from '../theme';
 
 export default function FreshStart() {
   const c = useTheme();
-  const ids = useStore((s) => s.pendingFreshStart);
-  const tasks = useStore(
-    useShallow((s) => s.tasks.filter((t) => s.pendingFreshStart.includes(t.id) && !t.completedAt)),
-  );
+  // Take the list once, then clear it, so closing the sheet any way (even with Back) means "start fresh"
+  // and it doesn't come back.
+  const [ids] = useState(() => useStore.getState().pendingFreshStart);
+  useEffect(() => {
+    if (useStore.getState().pendingFreshStart.length) useStore.setState({ pendingFreshStart: [] });
+  }, []);
+  const tasks = useStore(useShallow((s) => s.tasks.filter((t) => ids.includes(t.id) && !t.completedAt)));
   const accept = useStore((s) => s.acceptFreshStart);
   const limit = useStore((s) => s.settings.todayLimit);
   const [picked, setPicked] = useState<string[]>([]);

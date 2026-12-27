@@ -85,10 +85,13 @@ export default function FocusScreen() {
         <Txt variant="display" style={styles.center} accessibilityLiveRegion="polite">
           That counts.
         </Txt>
-        <Txt variant="body" muted style={styles.center}>
+        <Txt variant="body" muted style={styles.center} numberOfLines={3}>
           {`“${task.title}” is done${elapsed >= 60 ? ` in ${Math.round(elapsed / 60)} min` : ''}.`}
         </Txt>
-        <Button testID="focus-back" label="Back to Now" onPress={() => router.replace('/')} style={styles.wide} />
+        <Txt variant="caption" color={c.win} style={styles.center}>
+          Finishing with the timer gives an extra drop.
+        </Txt>
+        <Button testID="focus-back" label="Back" onPress={close} style={styles.wide} />
       </SafeAreaView>
     );
   }
@@ -98,7 +101,12 @@ export default function FocusScreen() {
       <Txt variant="label" muted>
         {`${ENERGY_LABEL[task.energy]} energy${task.minutes ? ` · about ${task.minutes} min` : ''}`}
       </Txt>
-      <Txt variant="title" style={[styles.center, { marginTop: space.sm }]} accessibilityRole="header">
+      <Txt
+        variant="title"
+        style={[styles.center, { marginTop: space.sm }]}
+        accessibilityRole="header"
+        numberOfLines={4}
+      >
         {task.title}
       </Txt>
 
@@ -138,7 +146,7 @@ export default function FocusScreen() {
           icon="checkmark"
           onPress={() => {
             success();
-            complete(task.id);
+            complete(task.id, undefined, { focused: true });
             setFinished(true);
           }}
         />
