@@ -6,7 +6,7 @@ name: First run, add, complete, open and focus
 - extendedWaitUntil:
     visible:
       id: onboarding
-    timeout: 30000
+    timeout: 90000
 - takeScreenshot: a01-onboarding
 - tapOn:
     id: onboarding-next

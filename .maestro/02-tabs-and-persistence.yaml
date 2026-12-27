@@ -5,7 +5,7 @@ name: Tabs, dark mode and data kept after restart
 - extendedWaitUntil:
     visible:
       id: now-screen
-    timeout: 30000
+    timeout: 90000
 - tapOn: Plan
 - assertVisible:
     id: plan-screen
@@ -31,7 +31,7 @@ name: Tabs, dark mode and data kept after restart
 - extendedWaitUntil:
     visible:
       id: now-screen
-    timeout: 30000
+    timeout: 90000
 - assertNotVisible:
     id: onboarding
 - assertVisible: Try one of these

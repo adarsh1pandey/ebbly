@@ -262,23 +262,34 @@ const browser = await chromium.launch();
   });
 
   await check('deleting a task can be undone', async () => {
-    await page.getByRole('tab', { name: /Plan/ }).first().click();
-    await tid(page, 'bucket-inbox').click();
-    const s = await storeState(page);
-    const t = s.state.tasks.find((x) => !x.completedAt && x.bucket === 'inbox');
-    if (!t) throw new Error('no inbox task to delete');
-    await tid(page, `open-${t.id}`).click();
-    await tid(page, 'task-screen').waitFor({ timeout: 4000 });
-    page.once('dialog', (d) => d.accept());
-    await tid(page, 'delete').click();
-    await settle(page, 600);
-    assert(!(await storeState(page)).state.tasks.find((x) => x.id === t.id), 'task not deleted');
-    await tid(page, 'toast-undo').click();
-    await settle(page, 400);
-    assert(
-      (await storeState(page)).state.tasks.find((x) => x.id === t.id),
-      'undo did not restore the task',
-    );
+    let at = 'open Plan';
+    try {
+      await page.getByRole('tab', { name: /Plan/ }).first().click();
+      at = 'pick Inbox';
+      await tid(page, 'bucket-inbox').click({ timeout: 5000 });
+      const s = await storeState(page);
+      const t = s.state.tasks.find((x) => !x.completedAt && x.bucket === 'inbox');
+      if (!t) throw new Error('no inbox task to delete');
+      at = 'open the task';
+      await tid(page, `open-${t.id}`).click({ timeout: 5000 });
+      await tid(page, 'task-screen').waitFor({ timeout: 4000 });
+      page.once('dialog', (d) => d.accept());
+      at = 'press Delete';
+      await tid(page, 'delete').click({ timeout: 5000 });
+      await settle(page, 800);
+      assert(!(await storeState(page)).state.tasks.find((x) => x.id === t.id), 'task not deleted');
+      await shot(page, '11f-deleted-toast');
+      at = 'press Undo';
+      await tid(page, 'toast-undo').click({ timeout: 5000 });
+      await settle(page, 400);
+      assert(
+        (await storeState(page)).state.tasks.find((x) => x.id === t.id),
+        'undo did not restore the task',
+      );
+    } catch (e) {
+      await shot(page, 'fail-delete');
+      throw new Error(`${at}: ${String(e?.message ?? e).split('\n')[0]}`);
+    }
   });
 
   await check('You tab: dark theme switch', async () => {

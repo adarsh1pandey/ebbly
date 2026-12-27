@@ -173,7 +173,7 @@ export default function WinsScreen() {
                     color={on ? c.win : c.textMuted}
                     style={{ opacity: on ? 1 : 0.55 }}
                   />
-                  <Txt variant="caption" numberOfLines={2} style={styles.keepTitle} color={on ? c.text : c.textMuted}>
+                  <Txt variant="caption" numberOfLines={3} style={styles.keepTitle} color={on ? c.text : c.textMuted}>
                     {on ? k.title : k.hint}
                   </Txt>
                 </View>
