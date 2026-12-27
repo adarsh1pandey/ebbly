@@ -271,7 +271,8 @@ const browser = await chromium.launch();
       const t = s.state.tasks.find((x) => !x.completedAt && x.bucket === 'inbox');
       if (!t) throw new Error('no inbox task to delete');
       at = 'open the task';
-      await tid(page, `open-${t.id}`).click({ timeout: 5000 });
+      // Look inside the Plan screen only: the Now screen behind it lists the same task.
+      await page.locator(`[data-testid="plan-screen"] [data-testid="open-${t.id}"]`).last().click({ timeout: 5000 });
       await tid(page, 'task-screen').waitFor({ timeout: 4000 });
       page.once('dialog', (d) => d.accept());
       at = 'press Delete';
