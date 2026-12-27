@@ -1,0 +1,9 @@
+Starting: Intent { cmp=com.adarshpandey.ebbly/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.adarshpandey.ebbly/.MainActivity
+TotalTime: 1953
+WaitTime: 2028
+Complete
+seconds until screenshot: 18
+  mCurrentFocus=Window{7f7a8d3 u0 com.adarshpandey.ebbly/com.adarshpandey.ebbly.MainActivity}

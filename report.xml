@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="2" failures="0" time="78.554" timestamp="2026-12-27T22:12:15">
+    <testcase id="First run, add, complete, open and focus" name="First run, add, complete, open and focus" classname="First run, add, complete, open and focus" file="/home/runner/work/ebbly/ebbly/.maestro/01-first-run.yaml" time="50.848" timestamp="2026-12-27T22:12:15" status="SUCCESS"/>
+    <testcase id="Tabs, dark mode and data kept after restart" name="Tabs, dark mode and data kept after restart" classname="Tabs, dark mode and data kept after restart" file="/home/runner/work/ebbly/ebbly/.maestro/02-tabs-and-persistence.yaml" time="27.676" timestamp="2026-12-27T22:13:06" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
