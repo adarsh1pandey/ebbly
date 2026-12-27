@@ -1,0 +1,99 @@
+name: End-to-end
+
+# Uses the real app like a person would: the web build in Chromium (Playwright)
+# and a release APK on an Android emulator (Maestro). Screenshots and reports are
+# pushed to the e2e-web and e2e-android branches so they can be looked at.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'polish/**']
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    name: Web (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo export --platform web --output-dir dist/web
+      - run: npx playwright install --with-deps chromium
+      - name: Run checks
+        id: run
+        continue-on-error: true
+        run: |
+          npx serve -s dist/web -l 3000 > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
+          node scripts/e2e/web.mjs http://localhost:3000 e2e-results/web
+      - name: Publish results to the e2e-web branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/e2e/publish.sh e2e-results/web e2e-web
+      - name: Fail if checks failed
+        if: steps.run.outcome == 'failure'
+        run: exit 1
+
+  android:
+    name: Android emulator (Maestro)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup "$AGENT_TOOLSDIRECTORY/PyPy" || true
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        env:
+          CI: 1
+      - name: Build a release APK for the emulator
+        working-directory: android
+        # Signed with the debug key; only for testing on the emulator.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - name: Install Maestro
+        run: curl -fsSL "https://get.maestro.mobile.dev" | bash
+      - name: Run flows on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/e2e/android.sh e2e-results/android android/app/build/outputs/apk/release/app-release.apk
+      - name: Publish results to the e2e-android branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/e2e/publish.sh e2e-results/android e2e-android
+      - name: Fail if a flow failed
+        run: |
+          grep -q "maestro exit: 0" e2e-results/android/status.txt

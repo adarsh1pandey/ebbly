@@ -1,0 +1,66 @@
+appId: com.adarshpandey.ebbly
+name: First run, add, complete, open and focus
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: onboarding
+    timeout: 30000
+- takeScreenshot: a01-onboarding
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-next
+- extendedWaitUntil:
+    visible:
+      id: now-screen
+    timeout: 10000
+- takeScreenshot: a02-now
+- scrollUntilVisible:
+    element:
+      id: quick-add
+    direction: DOWN
+- tapOn:
+    id: quick-add
+- inputText: Call the dentist !low 10m
+- takeScreenshot: a03-typing-keyboard-open
+- pressKey: Enter
+- hideKeyboard
+- assertVisible: Call the dentist
+- takeScreenshot: a04-added
+- tapOn: Call the dentist
+- extendedWaitUntil:
+    visible:
+      id: task-screen
+    timeout: 5000
+- takeScreenshot: a05-task-sheet
+- back
+- assertNotVisible:
+    id: task-screen
+- scrollUntilVisible:
+    element:
+      id: start-focus
+    direction: UP
+- tapOn:
+    id: start-focus
+- extendedWaitUntil:
+    visible:
+      id: focus-screen
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: a06-focus
+- tapOn:
+    id: focus-done
+- extendedWaitUntil:
+    visible:
+      id: focus-finished
+    timeout: 5000
+- takeScreenshot: a07-focus-done
+- tapOn:
+    id: focus-back
+- assertVisible:
+    id: now-screen
+- takeScreenshot: a08-now-after

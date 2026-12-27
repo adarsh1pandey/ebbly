@@ -5,3 +5,4 @@ android
 ios
 .expo
 package-lock.json
+e2e-results

@@ -1,0 +1,41 @@
+appId: com.adarshpandey.ebbly
+name: Tabs, dark mode and data kept after restart
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: now-screen
+    timeout: 30000
+- tapOn: Plan
+- assertVisible:
+    id: plan-screen
+- takeScreenshot: b01-plan
+- tapOn:
+    id: bucket-today
+- takeScreenshot: b02-plan-today
+- tapOn: Wins
+- assertVisible:
+    id: wins-screen
+- takeScreenshot: b03-wins
+- tapOn: You
+- assertVisible:
+    id: settings-screen
+- takeScreenshot: b04-you
+- tapOn:
+    id: theme-dark
+- takeScreenshot: b05-you-dark
+- tapOn: Now
+- takeScreenshot: b06-now-dark
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: now-screen
+    timeout: 30000
+- assertNotVisible:
+    id: onboarding
+- assertVisible: Try one of these
+- takeScreenshot: b07-after-restart
+- tapOn: You
+- tapOn:
+    id: theme-system
