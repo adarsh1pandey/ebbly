@@ -2,7 +2,7 @@
 
 ## Automated (runs in CI on every push)
 
-`npm run verify` and `npm run test:coverage`: 76 tests in 9 suites, about 91% of lines covered.
+`npm run verify` and `npm run test:coverage`: 113 tests in 10 suites.
 
 | Area       | What is checked                                                                                                                                                                                                             |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,6 +14,13 @@
 | Reminders  | One daily nudge, permission refused, never asks again once blocked, turn off; copy never mentions overdue                                                                                                                   |
 | Store      | Add, move, edit, blank title kept, break down, fresh start once a day, reset                                                                                                                                                |
 | Screens    | Onboarding, Now suggestions and empty states, quick add and complete, focus timer and celebration, task edits and "did it yesterday", missing task, fresh start, Plan filters, Wins, Settings theme, size, nudge and delete |
+
+| Progress | Drops and all 15 plant stages, rhythm with rest days (weekend off, too many gaps, today never counts against you), longest rhythm, daily goal, every keepsake, undo of finishes and deletes, deleted wins keep their drops, celebrations off |
+
+## End-to-end (the **End-to-end** workflow)
+
+- **Web:** `scripts/e2e/web.mjs` uses the real web build in Chromium like a person: onboarding, quick add, finishing and Undo, the first-win celebration, renaming, moving, long titles, Plan filters, focus timer, Wins, the plant path, delete and Undo, dark mode, reload, browser Back, the fresh start (also closed with Back), and small, dark and tablet screens. Report and screenshots go to the `e2e-web` branch.
+- **Android:** `.maestro/` flows run a release APK on an Android 15 emulator: first run, quick add with the keyboard open, task sheet and Back, focus timer, celebration, every tab, dark mode, and data kept after the app is closed. Screenshots, the report and crash lines from the device log go to the `e2e-android` branch.
 
 Also in CI: strict TypeScript, ESLint (with React Compiler rules), Prettier, the Android JS bundle and a full Android debug build.
 

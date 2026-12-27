@@ -14,12 +14,14 @@ interface Props {
   showReason?: string;
   /** On the Wins screen a done task is shown as an achievement, not crossed out. */
   asWin?: boolean;
+  /** A one-tap move shown at the end of the row, like "to Today". */
+  action?: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: (task: Task) => void };
 }
 
 // Tests run without the pause so they stay quick and predictable.
 const TICK_MS = process.env.NODE_ENV === 'test' ? 0 : 320;
 
-function TaskRowBase({ task, onToggle, onOpen, showReason, asWin }: Props) {
+function TaskRowBase({ task, onToggle, onOpen, showReason, asWin, action }: Props) {
   const c = useTheme();
   const [ticking, setTicking] = useState(false);
   const [pop] = useState(() => new Animated.Value(1));
@@ -102,6 +104,18 @@ function TaskRowBase({ task, onToggle, onOpen, showReason, asWin }: Props) {
           ) : null}
         </View>
       </Pressable>
+      {action && !done ? (
+        <Pressable
+          testID={`action-${task.id}`}
+          accessibilityRole="button"
+          accessibilityLabel={`${action.label}: ${task.title}`}
+          hitSlop={6}
+          onPress={() => action.onPress(task)}
+          style={({ pressed }) => [styles.action, { backgroundColor: c.surfaceAlt, opacity: pressed ? 0.7 : 1 }]}
+        >
+          <Ionicons name={action.icon} size={18} color={c.accent} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -129,4 +143,12 @@ const styles = StyleSheet.create({
   body: { flex: 1, paddingVertical: space.md, paddingHorizontal: space.md, minHeight: 56, justifyContent: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2, flexWrap: 'wrap' },
   dot: { width: 7, height: 7, borderRadius: 4 },
+  action: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: space.md,
+  },
 });

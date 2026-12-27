@@ -14,6 +14,8 @@ export function Toast() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useStore((s) => s.toast);
+  // The celebration card has the stage; the toast waits behind it.
+  const celebrating = useStore((s) => !!s.celebration);
   const undo = useStore((s) => s.undo);
   const dismiss = useStore((s) => s.dismissToast);
   const [slide] = useState(() => new Animated.Value(0));
@@ -30,7 +32,7 @@ export function Toast() {
     return () => clearTimeout(t);
   }, [toast, dismiss, slide]);
 
-  if (!toast) return null;
+  if (!toast || celebrating) return null;
   const translateY = slide.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
   const inverse = c.scheme === 'dark' ? c.surfaceAlt : c.text;
   const onInverse = c.scheme === 'dark' ? c.text : c.bg;

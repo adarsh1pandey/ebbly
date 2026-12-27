@@ -128,21 +128,21 @@ export function Plant({ level, size = 120, style }: { level: number; size?: numb
             <View
               key="seed"
               style={abs({
-                left: S / 2 - S * 0.05,
-                bottom: ground - S * 0.01,
-                width: S * 0.1,
-                height: S * 0.065,
-                borderRadius: S * 0.04,
+                left: S / 2 - S * 0.07,
+                bottom: ground - S * 0.015,
+                width: S * 0.14,
+                height: S * 0.09,
+                borderRadius: S * 0.05,
                 backgroundColor: trunk,
               })}
             />,
             <View
               key="nub"
               style={abs({
-                left: S / 2 - S * 0.008,
-                bottom: ground + S * 0.045,
-                width: S * 0.03,
-                height: S * 0.05,
+                left: S / 2 - S * 0.01,
+                bottom: ground + S * 0.065,
+                width: S * 0.04,
+                height: S * 0.07,
                 borderTopLeftRadius: S * 0.03,
                 borderTopRightRadius: S * 0.002,
                 backgroundColor: leaf,

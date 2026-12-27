@@ -37,6 +37,34 @@ describe('app flows', () => {
     expect(useStore.getState().tasks.length).toBe(3);
   });
 
+  it('opens onboarding directly without looping', async () => {
+    seed({ settings: { ...DEFAULT_SETTINGS } });
+    await renderRouter(APP, { initialUrl: '/onboarding' });
+    expect(await screen.findByTestId('onboarding')).toBeTruthy();
+    for (let i = 0; i < 4; i++) await fireEvent.press(screen.getByTestId('onboarding-next'));
+    expect(await screen.findByTestId('now-screen')).toBeTruthy();
+  });
+
+  it('opens a task sheet from a link with the tabs underneath', async () => {
+    seed({
+      tasks: [
+        {
+          id: 'deep',
+          title: 'Linked task',
+          energy: 'low',
+          minutes: 5,
+          bucket: 'inbox',
+          repeat: 'none',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    });
+    await renderRouter(APP, { initialUrl: '/task/deep' });
+    expect(await screen.findByTestId('task-screen')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('close'));
+    expect(await screen.findByTestId('now-screen')).toBeTruthy();
+  });
+
   it('suggests tasks that fit energy and time on the Now screen', async () => {
     const today = toLocalDate();
     seed({
@@ -101,6 +129,9 @@ describe('app flows', () => {
     expect(await screen.findByText('Added “Pay phone bill”')).toBeTruthy();
     await fireEvent.press(screen.getAllByTestId(`toggle-${task.id}`)[0]);
     expect(useStore.getState().tasks[0].completedOn).toBe(toLocalDate());
+    // The first win gets a small celebration; the toast waits behind it.
+    expect(screen.queryByTestId('toast')).toBeNull();
+    await fireEvent.press(await screen.findByTestId('celebrate-close'));
     // A kind toast with the drops earned and an Undo.
     expect(await screen.findByTestId('toast')).toBeTruthy();
     expect(screen.getByText(/\+2 drops/)).toBeTruthy();
@@ -202,6 +233,25 @@ describe('app flows', () => {
     expect(screen.queryByText('High one')).toBeNull();
     await fireEvent.press(screen.getByTestId('bucket-later'));
     expect(screen.getByText('Later one')).toBeTruthy();
+  });
+
+  it('moves an inbox task into Today with one tap from Plan', async () => {
+    seed({
+      tasks: [
+        {
+          id: 'in1',
+          title: 'Book dentist',
+          energy: 'low',
+          minutes: 10,
+          bucket: 'inbox',
+          repeat: 'none',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    });
+    await renderRouter(APP, { initialUrl: '/plan' });
+    await fireEvent.press(await screen.findByTestId('action-in1'));
+    expect(useStore.getState().tasks[0]).toMatchObject({ bucket: 'today', plannedFor: toLocalDate() });
   });
 
   it('shows wins without streaks', async () => {

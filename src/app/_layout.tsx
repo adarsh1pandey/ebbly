@@ -30,6 +30,9 @@ if (Platform.OS !== 'web') {
 
 export { Boundary as ErrorBoundary };
 
+// Sheets opened straight from a link still have the tabs underneath to go back to.
+export const unstable_settings = { anchor: '(tabs)' };
+
 function Navigator() {
   const c = useTheme();
   useEffect(() => {

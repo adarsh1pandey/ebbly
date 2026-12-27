@@ -1,8 +1,10 @@
 # Play Store listing
 
-**App name (30):** Ebbly: Guilt-Free To-Do List
+**App name (30):** Ebbly: Calm To-Do Planner (as saved in the Play Console)
 
-**Short description (80):** Plan by energy, not guilt. No overdue piles, no streaks, no account. Just today.
+**Short description (80):** Plan by energy, not guilt. No overdue piles, no account. Watch your plant grow.
+
+Changed in 1.1: the short description no longer says "no streaks", because Ebbly now has a gentle rhythm with rest days. Update the Play Console draft to match.
 
 ## Full description
 
@@ -25,13 +27,24 @@ A calm timer for a single task. "Not now" changes nothing, so starting is never 
 TOO BIG? SHRINK IT
 Turn any task into a five-minute first step.
 
-WINS, NOT STREAKS
-See the days you showed up this month. There is no streak to break.
+A PLANT THAT GROWS WITH YOU
+Every small thing you finish waters your plant, from a seed to a little tree. It never wilts, even if you take a week off.
+
+A RHYTHM WITH REST DAYS BUILT IN
+See the days you showed up. Two rest days in any week are built in, so a weekend off never costs you anything, and nothing ever turns red.
+
+KEEPSAKES FOR SMALL MOMENTS
+Your first win, a gentle low-energy win, logging something you did yesterday, coming back after a break. Little things worth noticing.
+
+A DAILY GOAL THAT'S AN AIM, NOT A RULE
+Pick 1, 3 or 5 small wins a day. Reach it and Ebbly tells you rest is welcome.
 
 MADE FOR REAL LIFE
 • Log tasks you did yesterday, so they count
 • Repeating tasks that skip missed days instead of piling up
-• One optional, kind daily nudge
+• One optional, kind daily nudge with different words each day
+• Undo after finishing or deleting anything
+• Turn the plant and keepsakes off for a plain list
 • Light and dark themes, screen reader support
 
 PRIVATE BY DESIGN
@@ -54,7 +67,7 @@ Note on the word ADHD: it is fine in keywords and in a sentence like "helpful fo
   2. New day, clean slate.
   3. Brain dump in seconds.
   4. One thing at a time.
-  5. Wins, not streaks.
+  5. Watch your plant grow.
   6. Easy on tired eyes. (dark mode)
 
 The raw captures in `assets/store/raw/` come from the real app with sample tasks. To refresh them after a design change, run **Store screenshots** in the Actions tab, then re-frame them.

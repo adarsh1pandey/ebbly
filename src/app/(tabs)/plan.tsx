@@ -9,6 +9,7 @@ import { TaskRow } from '../../components/TaskRow';
 import { Txt } from '../../components/Txt';
 import { useOpenTasks, useTaskActions } from '../../hooks';
 import { tap } from '../../lib/haptics';
+import { useStore } from '../../store/useStore';
 import { ENERGY_LABEL, type Bucket, type Energy } from '../../lib/types';
 import { radius, space, useTheme } from '../../theme';
 
@@ -24,6 +25,22 @@ export default function PlanScreen() {
   const [filter, setFilter] = useState<Energy | 'all'>('all');
   const lists = { inbox: useOpenTasks('inbox'), today: useOpenTasks('today'), later: useOpenTasks('later') };
   const actions = useTaskActions();
+  const moveTo = useStore((s) => s.moveTo);
+  const rowAction =
+    bucket === 'today'
+      ? {
+          icon: 'arrow-forward-circle-outline' as const,
+          label: 'Move to Later',
+          onPress: (t: { id: string }) => moveTo(t.id, 'later'),
+        }
+      : {
+          icon: 'sunny-outline' as const,
+          label: 'Move to Today',
+          onPress: (t: { id: string }) => {
+            tap();
+            moveTo(t.id, 'today');
+          },
+        };
   const items = lists[bucket].filter((t) => filter === 'all' || t.energy === filter);
   const tab = TABS.find((t) => t.key === bucket)!;
 
@@ -84,7 +101,9 @@ export default function PlanScreen() {
           title={filter === 'all' ? tab.empty : 'Nothing with that energy here.'}
         />
       ) : (
-        items.map((t) => <TaskRow key={t.id} task={t} onToggle={actions.onToggle} onOpen={actions.onOpen} />)
+        items.map((t) => (
+          <TaskRow key={t.id} task={t} onToggle={actions.onToggle} onOpen={actions.onOpen} action={rowAction} />
+        ))
       )}
     </Screen>
   );

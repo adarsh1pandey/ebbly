@@ -6,7 +6,9 @@ Ebbly is a to-do app that runs entirely on your device.
 
 **What we collect:** nothing. Ebbly has no account, no analytics, no ads and no servers. Your tasks, notes and settings are stored only on your phone.
 
-**Notifications:** if you turn on the daily nudge, Ebbly schedules one local notification on your phone. No data is sent anywhere.
+**Notifications:** if you turn on the daily nudge, Ebbly schedules one local notification a day on your phone. No data is sent anywhere.
+
+**Plant, rhythm and keepsakes:** these are worked out on your phone from your own tasks. They are not sent anywhere and are included in your backup file.
 
 **Backups:** when you choose "Save a backup", Ebbly creates a file and opens your phone's share sheet. Where that file goes is your choice. When you restore, Ebbly reads only the file you pick.
 

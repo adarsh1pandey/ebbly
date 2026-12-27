@@ -14,9 +14,11 @@ People quit to-do apps because the apps start to feel like a list of failures: o
 - **Focus:** a gentle count-up timer for one task, with "Not now" that changes nothing.
 - **Too big?** Turn any task into a 5-minute first step for today.
 - **Done yesterday:** log something you already did, so it counts.
-- **Wins:** days you showed up this month and the last 7 days. No streaks to break.
+- **Gentle progress:** every finished task waters a plant that grows through 15 stages and never wilts. A rhythm counts the days you show up, with two rest days a week built in. A daily goal (1, 3 or 5 small wins) and 19 keepsakes for small moments. All of it can be switched off.
+- **Undo:** finishing or deleting anything shows a toast with Undo.
+- **Wins:** days you showed up this month, the last 7 days, and every win by day.
 - **Repeats:** daily, weekdays, weekly. Missed days skip ahead without piling up.
-- **One kind daily nudge (optional):** it never counts what is left undone.
+- **One kind daily nudge (optional):** different words each day of the week; it never counts what is left undone.
 - **Private:** works offline, no account, no ads, no tracking. Back up and restore as a JSON file.
 - Light and dark themes, large touch targets, screen reader labels, reduced motion respected.
 

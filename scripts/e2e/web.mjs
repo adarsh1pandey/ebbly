@@ -28,7 +28,8 @@ async function check(name, fn) {
   }
 }
 
-const tid = (page, id) => page.locator(`[data-testid="${id}"]`).first();
+// Screens that are behind the current one stay in the page, hidden, so only look at visible ones.
+const tid = (page, id) => page.locator(`[data-testid="${id}"]:visible`).first();
 const assert = (cond, msg) => {
   if (!cond) throw new Error(msg);
 };
@@ -243,10 +244,9 @@ const browser = await chromium.launch();
     await settle(page, 500);
     await shot(page, '11-wins');
     await noSideScroll(page, 'Wins');
-    await page.mouse.wheel(0, 1400);
+    await tid(page, 'keepsakes').scrollIntoViewIfNeeded();
     await settle(page, 400);
     await shot(page, '11b-wins-keepsakes');
-    await page.mouse.wheel(0, -3000);
   });
 
   await check('the plant path shows every stage', async () => {
@@ -254,12 +254,9 @@ const browser = await chromium.launch();
     await tid(page, 'garden-screen').waitFor({ timeout: 5000 });
     await settle(page, 500);
     await shot(page, '11c-plant-path');
-    await page.mouse.wheel(0, 900);
+    await tid(page, 'stage-15').scrollIntoViewIfNeeded();
     await settle(page, 300);
-    await shot(page, '11d-plant-path-more');
-    await page.mouse.wheel(0, 900);
-    await settle(page, 300);
-    await shot(page, '11e-plant-path-end');
+    await shot(page, '11d-plant-path-end');
     await tid(page, 'close').click();
     await settle(page, 400);
   });
